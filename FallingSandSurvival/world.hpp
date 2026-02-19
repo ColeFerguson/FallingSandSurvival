@@ -124,7 +124,10 @@ public:
     void tick();
 
     void tickTemperature();
+    void tickElectricity();
     int32_t* newTemps = nullptr;
+    float* newElectricity = nullptr;
+    float* electricityDiffBuffer = nullptr;
     void frame();
     void tickParticles();
     void renderParticles(unsigned char** texture);

@@ -41,6 +41,7 @@ public:
     static Material IRON_ORE;
     static Material OBSIDIAN;
     static Material STEAM;
+    static Material GENERATOR;
     static Material SOFT_DIRT_SAND;
     static Material FIRE;
     static Material FLAT_COBBLE_STONE;

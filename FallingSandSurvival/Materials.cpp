@@ -37,6 +37,7 @@ Material Materials::IRON_ORE           = Material(nMaterials++, "Iron Ore", Phys
 
 Material Materials::OBSIDIAN           = Material(nMaterials++, "Obsidian", PhysicsType::SOLID, 0, 255, 1, 0, 0, 0);
 Material Materials::STEAM              = Material(nMaterials++, "Steam", PhysicsType::GAS, 0, 255, -1, 1, 0, 0);
+Material Materials::GENERATOR          = Material(nMaterials++, "Generator", PhysicsType::SOLID, 0, 255, 30, 0, 12, 0xFFE8B64A);
 
 Material Materials::SOFT_DIRT_SAND     = Material(nMaterials++, "Soft Dirt Sand", PhysicsType::SAND, 8, 15, 2);
 
@@ -68,6 +69,36 @@ void Materials::init() {
     Materials::GOLD_MOLTEN.conductionSelf = 1.0;
     Materials::GOLD_MOLTEN.conductionOther = 1.0;
 
+    Materials::GENERIC_AIR.electricityConductionSelf = 0.05f;
+    Materials::GENERIC_AIR.electricityConductionOther = 0.05f;
+
+    Materials::WATER.electricityConductionSelf = 0.35f;
+    Materials::WATER.electricityConductionOther = 0.45f;
+
+    Materials::STEAM.electricityConductionSelf = 0.08f;
+    Materials::STEAM.electricityConductionOther = 0.10f;
+
+    Materials::COBBLE_STONE.electricityConductionSelf = 0.06f;
+    Materials::COBBLE_STONE.electricityConductionOther = 0.08f;
+
+    Materials::COBBLE_DIRT.electricityConductionSelf = 0.03f;
+    Materials::COBBLE_DIRT.electricityConductionOther = 0.04f;
+
+    Materials::GOLD_ORE.electricityConductionSelf = 0.95f;
+    Materials::GOLD_ORE.electricityConductionOther = 1.10f;
+
+    Materials::GOLD_MOLTEN.electricityConductionSelf = 0.75f;
+    Materials::GOLD_MOLTEN.electricityConductionOther = 0.90f;
+
+    Materials::GOLD_SOLID.electricityConductionSelf = 0.98f;
+    Materials::GOLD_SOLID.electricityConductionOther = 1.15f;
+
+    Materials::IRON_ORE.electricityConductionSelf = 0.80f;
+    Materials::IRON_ORE.electricityConductionOther = 0.95f;
+
+    Materials::GENERATOR.electricityConductionSelf = 0.70f;
+    Materials::GENERATOR.electricityConductionOther = 0.85f;
+
     #define REGISTER(material) MATERIALS.insert(MATERIALS.begin() + material.id, &material);
     REGISTER(GENERIC_AIR);
     REGISTER(GENERIC_SOLID);
@@ -96,6 +127,7 @@ void Materials::init() {
     REGISTER(IRON_ORE);
     REGISTER(OBSIDIAN);
     REGISTER(STEAM);
+    REGISTER(GENERATOR);
     REGISTER(SOFT_DIRT_SAND);
     REGISTER(FIRE);
     REGISTER(FLAT_COBBLE_STONE);

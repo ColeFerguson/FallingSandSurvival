@@ -42,6 +42,7 @@ public:
     static MaterialInstance createObsidian(int x, int y);
 
     static MaterialInstance createSteam();
+    static MaterialInstance createGenerator();
 
     static MaterialInstance createFire();
 

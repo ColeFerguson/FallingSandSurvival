@@ -16,6 +16,7 @@
 #include "lib/polypartition-master/src/polypartition.h"
 #include "UTime.hpp"
 #include <thread>
+#include <cmath>
 #include "Populators.cpp"
 #include "DefaultGenerator.cpp"
 #include "MaterialTestGenerator.cpp"
@@ -85,6 +86,8 @@ void World::init(std::string worldPath, uint16_t w, uint16_t h, GPU_Target* targ
 
     EASY_BLOCK("create newTemp array");
     newTemps = new int32_t[width * height];
+    newElectricity = new float[width * height];
+    electricityDiffBuffer = new float[width * height];
     EASY_END_BLOCK;
 
     EASY_BLOCK("init generator");
@@ -2142,6 +2145,95 @@ n += factor;\
     EASY_END_BLOCK; // copy
 }
 
+void World::tickElectricity() {
+    EASY_FUNCTION(WORLD_PROFILER_COLOR);
+
+    memset(electricityDiffBuffer, 0, sizeof(float) * width * height);
+
+    for(int y = tickZone.y; y < (tickZone.y + tickZone.h); y++) {
+        for(int x = tickZone.x; x < (tickZone.x + tickZone.w); x++) {
+            int index = x + y * width;
+            MaterialInstance& tile = tiles[index];
+
+            if(tile.mat->id == Materials::GENERIC_AIR.id) {
+                continue;
+            }
+
+            float generated = 0.0f;
+            if(tile.mat->id == Materials::GENERATOR.id) {
+                const int nx[4] = {-1, 1, 0, 0};
+                const int ny[4] = {0, 0, -1, 1};
+                for(int i = 0; i < 4; i++) {
+                    int xx = x + nx[i];
+                    int yy = y + ny[i];
+                    if(xx < 0 || xx >= width || yy < 0 || yy >= height) continue;
+                    if(tiles[xx + yy * width].mat->id == Materials::STEAM.id) {
+                        generated = 1.0f;
+                        break;
+                    }
+                }
+            }
+
+            float available = tile.electricity + generated;
+            if(available <= 0.0f) {
+                continue;
+            }
+
+            const int nx[4] = {-1, 1, 0, 0};
+            const int ny[4] = {0, 0, -1, 1};
+            float totalOut = 0.0f;
+            for(int i = 0; i < 4; i++) {
+                int xx = x + nx[i];
+                int yy = y + ny[i];
+                if(xx < 0 || xx >= width || yy < 0 || yy >= height) continue;
+
+                int nindex = xx + yy * width;
+                MaterialInstance& other = tiles[nindex];
+
+                float delta = available - other.electricity;
+                if(delta <= 0.0f) continue;
+
+                float transferRate = tile.mat->electricityConductionSelf * other.mat->electricityConductionOther;
+                if(transferRate <= 0.0f) continue;
+
+                float transfer = delta * 0.25f * transferRate;
+                if(transfer <= 0.0f) continue;
+
+                transfer = fminf(transfer, available - totalOut);
+                if(transfer <= 0.0f) continue;
+
+                totalOut += transfer;
+                electricityDiffBuffer[index] -= transfer;
+                electricityDiffBuffer[nindex] += transfer;
+
+                if(totalOut >= available) {
+                    break;
+                }
+            }
+
+            electricityDiffBuffer[index] += generated;
+        }
+    }
+
+    for(int y = tickZone.y; y < (tickZone.y + tickZone.h); y++) {
+        for(int x = tickZone.x; x < (tickZone.x + tickZone.w); x++) {
+            int index = x + y * width;
+            float nextValue = tiles[index].electricity + electricityDiffBuffer[index];
+            if(nextValue < 0.0f) {
+                nextValue = 0.0f;
+            }
+            newElectricity[index] = nextValue;
+        }
+    }
+
+    for(int y = tickZone.y; y < (tickZone.y + tickZone.h); y++) {
+        for(int x = tickZone.x; x < (tickZone.x + tickZone.w); x++) {
+            int index = x + y * width;
+            tiles[index].electricity = newElectricity[index];
+        }
+    }
+}
+
 void World::renderParticles(unsigned char** texture) {
     EASY_FUNCTION(WORLD_PROFILER_COLOR);
 
@@ -3646,6 +3738,8 @@ World::~World() {
     delete updateRigidBodyHitboxPool;*/
 
     delete[] newTemps;
+    delete[] newElectricity;
+    delete[] electricityDiffBuffer;
 
     delete[] dirty;
     delete[] layer2Dirty;

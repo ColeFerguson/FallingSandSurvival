@@ -16,6 +16,8 @@ public:
     Material* mat;
     Uint32 color;
     int32_t temperature;
+    float electricity = 0.0f;
+    float electricityDiff = 0.0f;
     uint32_t id = 0;
     bool moved = false;
     float fluidAmount = 2.0f;

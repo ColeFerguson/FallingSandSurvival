@@ -40,6 +40,9 @@ public:
     Uint32 addTemp = 0;
     float conductionSelf = 1.0;
     float conductionOther = 1.0;
+    float electricityConductionSelf = 0.25f;
+    float electricityConductionOther = 0.25f;
+    float electricityGeneration = 0.0f;
 
     bool interact = false;
     int* nInteractions = nullptr;

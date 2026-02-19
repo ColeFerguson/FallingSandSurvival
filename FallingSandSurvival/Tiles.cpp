@@ -178,6 +178,10 @@ MaterialInstance Tiles::createSteam() {
     return MaterialInstance(&Materials::STEAM, 0x666666);
 }
 
+MaterialInstance Tiles::createGenerator() {
+    return MaterialInstance(&Materials::GENERATOR, 0xE8B64A);
+}
+
 MaterialInstance Tiles::createFire() {
 
     Uint32 rgb = 255;
@@ -242,6 +246,8 @@ MaterialInstance Tiles::create(Material* mat, int x, int y) {
         return createObsidian(x, y);
     } else if(mat->id == Materials::STEAM.id) {
         return createSteam();
+    } else if(mat->id == Materials::GENERATOR.id) {
+        return createGenerator();
     } else if(mat->id == Materials::FIRE.id) {
         return createFire();
     } else if(mat->id == Materials::FLAT_COBBLE_STONE.id) {

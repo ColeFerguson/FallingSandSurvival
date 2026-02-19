@@ -141,6 +141,8 @@ void Chunk::read() {
             tiles[i].color = readBuf[i].color;
             tiles[i].temperature = readBuf[i].temperature;
             tiles[i].mat = Materials::MATERIALS_ARRAY[readBuf[i].index];
+            tiles[i].electricity = readBuf[i].electricity;
+            tiles[i].electricityDiff = 0.0f;
             tiles[i].id = MaterialInstance::_curID++;
             //tiles[i].color = readBuf[i].color;
             //tiles[i].temperature = readBuf[i].temperature;
@@ -149,6 +151,8 @@ void Chunk::read() {
             layer2[i].color = readBuf[i + CHUNK_W * CHUNK_H].color;
             layer2[i].temperature = readBuf[i + CHUNK_W * CHUNK_H].temperature;
             layer2[i].mat = Materials::MATERIALS_ARRAY[readBuf[CHUNK_W * CHUNK_H + i].index];
+            layer2[i].electricity = readBuf[CHUNK_W * CHUNK_H + i].electricity;
+            layer2[i].electricityDiff = 0.0f;
             layer2[i].id = MaterialInstance::_curID++;
             //layer2[i].color = readBuf[CHUNK_W * CHUNK_H + i].color;
             //layer2[i].temperature = readBuf[CHUNK_W * CHUNK_H + i].temperature;
@@ -211,8 +215,8 @@ void Chunk::write(MaterialInstance* tiles, MaterialInstance* layer2, Uint32* bac
 
     MaterialInstanceData* buf = new MaterialInstanceData[CHUNK_W * CHUNK_H * 2];
     for(int i = 0; i < CHUNK_W * CHUNK_H; i++) {
-        buf[i] = {(Uint16)tiles[i].mat->id, tiles[i].color, tiles[i].temperature};
-        buf[CHUNK_W * CHUNK_H + i] = {(Uint16)layer2[i].mat->id, layer2[i].color, layer2[i].temperature};
+        buf[i] = {(Uint16)tiles[i].mat->id, tiles[i].color, tiles[i].temperature, tiles[i].electricity};
+        buf[CHUNK_W * CHUNK_H + i] = {(Uint16)layer2[i].mat->id, layer2[i].color, layer2[i].temperature, layer2[i].electricity};
     }
 
     const char* const src = (char*)buf;

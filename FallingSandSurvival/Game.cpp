@@ -2759,6 +2759,9 @@ void Game::tick() {
         if(Settings::tick_temperature && tickTime % 4 == 2) {
             world->tickTemperature();
         }
+        if(tickTime % 2 == 0) {
+            world->tickElectricity();
+        }
         if(Settings::draw_temperature_map && tickTime % 4 == 0) {
             renderTemperatureMap(world);
         }

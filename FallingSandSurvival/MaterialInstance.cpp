@@ -8,6 +8,8 @@ MaterialInstance::MaterialInstance(Material* mat, Uint32 color, int32_t temperat
     this->mat = mat;
     this->color = color;
     this->temperature = temperature;
+    this->electricity = 0.0f;
+    this->electricityDiff = 0.0f;
 }
 
 bool MaterialInstance::operator==(const MaterialInstance & other) {
